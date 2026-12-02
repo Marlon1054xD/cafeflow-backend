@@ -2,13 +2,21 @@ const path = require("node:path");
 const dotenv = require("dotenv");
 
 const projectRoot = path.resolve(__dirname, "../..");
-const supportedEnvironments = ["development", "test", "production"];
+const supportedEnvironments = [
+  "development",
+  "test",
+  "qa",
+  "staging",
+  "production",
+];
 
 function loadEnvironment() {
   const nodeEnv = process.env.NODE_ENV || "development";
 
   if (!supportedEnvironments.includes(nodeEnv)) {
-    throw new Error("NODE_ENV debe ser development, test o production.");
+    throw new Error(
+      "NODE_ENV debe ser development, test, qa, staging o production.",
+    );
   }
 
   process.env.NODE_ENV = nodeEnv;
