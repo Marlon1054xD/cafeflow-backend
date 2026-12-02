@@ -1,0 +1,52 @@
+
+> cafeflow-backend@1.0.0 test:unit
+> jest --runInBand tests/unit --coverage --coverageDirectory=coverage/unit --coverageReporters=text --coverageReporters=json-summary
+
+------------------------------|---------|----------|---------|---------|-------------------
+File                          | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+------------------------------|---------|----------|---------|---------|-------------------
+All files                     |   62.69 |    47.03 |      50 |   62.93 |                   
+ src                          |    92.1 |       80 |     100 |    92.1 |                   
+  app.js                      |     100 |      100 |     100 |     100 |                   
+  server.js                   |    87.5 |       80 |     100 |    87.5 | 10-11,52          
+ src/config                   |   97.05 |    79.16 |     100 |   97.05 |                   
+  cloudinary.js               |     100 |      100 |     100 |     100 |                   
+  database.js                 |     100 |       75 |     100 |     100 | 10-12             
+  environment.js              |   95.23 |    81.25 |     100 |   95.23 | 27                
+ src/controllers              |   47.45 |    35.71 |      40 |   47.45 |                   
+  auth.controller.js          |      75 |       50 |     100 |      75 | 6-8               
+  cervezas.controller.js      |   16.66 |      100 |       0 |   16.66 | 4-28              
+  pedidos.controller.js       |   16.66 |      100 |       0 |   16.66 | 4-28              
+  salud.controller.js         |     100 |      100 |     100 |     100 |                   
+  usuarios.controller.js      |   57.89 |    16.66 |   71.42 |   57.89 | 28-42             
+ src/middlewares              |   94.28 |    93.87 |     100 |   94.28 |                   
+  auth.middleware.js          |     100 |      100 |     100 |     100 |                   
+  cors.middleware.js          |     100 |     87.5 |     100 |     100 | 6                 
+  error-handler.middleware.js |   78.94 |     87.5 |     100 |   78.94 | 20-21,23-24       
+  role.middleware.js          |     100 |      100 |     100 |     100 |                   
+ src/models                   |   91.66 |      100 |       0 |   91.66 |                   
+  cerveza.model.js            |     100 |      100 |     100 |     100 |                   
+  pedido.model.js             |      80 |      100 |       0 |      80 | 43                
+  usuario.model.js            |     100 |      100 |     100 |     100 |                   
+ src/routes                   |   90.56 |        0 |       0 |   90.56 |                   
+  auth.routes.js              |     100 |      100 |     100 |     100 |                   
+  cervezas.routes.js          |     100 |      100 |     100 |     100 |                   
+  pedidos.routes.js           |     100 |      100 |     100 |     100 |                   
+  salud.routes.js             |     100 |      100 |     100 |     100 |                   
+  usuarios.routes.js          |      75 |        0 |       0 |      75 | 11-16             
+ src/services                 |   40.63 |    30.31 |   35.89 |   40.96 |                   
+  auth.service.js             |     100 |    93.33 |     100 |     100 | 54                
+  cerveza.service.js          |    7.27 |        0 |       0 |     7.4 | 7-107             
+  pedido.service.js           |    8.45 |        0 |       0 |    8.57 | 19-162            
+  salud.service.js            |     100 |      100 |     100 |     100 |                   
+  usuario.service.js          |   66.66 |    55.84 |   66.66 |   66.66 | 158-239           
+ src/utils                    |     100 |      100 |     100 |     100 |                   
+  object-id.js                |     100 |      100 |     100 |     100 |                   
+------------------------------|---------|----------|---------|---------|-------------------
+
+Test Suites: 11 passed, 11 total
+Tests:       81 passed, 81 total
+Snapshots:   0 total
+Time:        5.31 s, estimated 6 s
+Ran all test suites matching tests/unit.
+EXIT_CODE=0

@@ -14,7 +14,12 @@ async function connectToTestDatabase() {
   process.env.NODE_ENV = "test";
   loadEnvironment();
   validateEnvironment();
-  validateTestMongoUri(process.env.MONGODB_URI_TEST);
+  const databaseName = validateTestMongoUri(process.env.MONGODB_URI_TEST);
+  if (databaseName !== "cafeflow_test") {
+    throw new Error(
+      "Las pruebas Selenium solo pueden usar la base aislada cafeflow_test.",
+    );
+  }
   await mongoose.connect(process.env.MONGODB_URI_TEST, {
     serverSelectionTimeoutMS: 5000,
   });
@@ -25,8 +30,12 @@ async function prepareFixtures() {
   const runId = crypto.randomUUID();
   const email = `selenium-${runId}@example.test`;
   const password = crypto.randomBytes(24).toString("base64url");
+  const adminEmail = `selenium-admin-${runId}@example.test`;
+  const adminPassword = crypto.randomBytes(24).toString("base64url");
+  const adminBeerName = `Cerveza Selenium Admin ${runId.slice(0, 8)}`;
   const beerName = `Lager Selenium ${runId.slice(0, 8)}`;
   let user;
+  let admin;
   let beer;
 
   try {
@@ -35,6 +44,12 @@ async function prepareFixtures() {
       email,
       password: await bcrypt.hash(password, 12),
       rol: "cliente",
+    });
+    admin = await Usuario.create({
+      nombre: "Administrador Selenium",
+      email: adminEmail,
+      password: await bcrypt.hash(adminPassword, 12),
+      rol: "admin",
     });
     beer = await Cerveza.create({
       nombre: beerName,
@@ -48,6 +63,10 @@ async function prepareFixtures() {
       beerName,
       email,
       password,
+      adminBeerName,
+      adminEmail,
+      adminPassword,
+      adminUserId: admin._id.toString(),
       userId: user._id.toString(),
     };
   } catch (error) {
@@ -58,6 +77,9 @@ async function prepareFixtures() {
       if (user) {
         await Usuario.deleteOne({ _id: user._id });
       }
+      if (admin) {
+        await Usuario.deleteOne({ _id: admin._id });
+      }
     } finally {
       await mongoose.disconnect();
     }
@@ -67,12 +89,30 @@ async function prepareFixtures() {
 
 async function removeFixtures(fixture) {
   try {
-    await Pedido.deleteMany({
-      usuario: fixture.userId,
-      "items.cerveza": fixture.beerId,
-    });
+    await Pedido.deleteMany({ usuario: fixture.userId });
+    if (fixture.adminBeerName) {
+      await Cerveza.deleteOne({ nombre: fixture.adminBeerName });
+    }
     await Cerveza.deleteOne({ _id: fixture.beerId });
     await Usuario.deleteOne({ _id: fixture.userId });
+    if (fixture.adminUserId) {
+      await Usuario.deleteOne({ _id: fixture.adminUserId });
+    }
+
+    const remainingFixtures = await Promise.all([
+      Usuario.exists({ _id: fixture.userId }),
+      fixture.adminUserId
+        ? Usuario.exists({ _id: fixture.adminUserId })
+        : Promise.resolve(null),
+      Cerveza.exists({ _id: fixture.beerId }),
+      fixture.adminBeerName
+        ? Cerveza.exists({ nombre: fixture.adminBeerName })
+        : Promise.resolve(null),
+      Pedido.exists({ usuario: fixture.userId }),
+    ]);
+    if (remainingFixtures.some(Boolean)) {
+      throw new Error("No se pudieron eliminar todos los fixtures Selenium.");
+    }
   } finally {
     await mongoose.disconnect();
   }

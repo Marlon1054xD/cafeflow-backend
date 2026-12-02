@@ -1,0 +1,30 @@
+
+> frontend@0.0.0 test
+> jest --runInBand --coverage --coverageDirectory=../docs/qa-sprint4/cobertura/frontend --coverageReporters=text --coverageReporters=json-summary
+
+-----------------------|---------|----------|---------|---------|--------------------------------------
+File                   | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s                    
+-----------------------|---------|----------|---------|---------|--------------------------------------
+All files              |   60.42 |    44.44 |   64.51 |   60.53 |                                      
+ src                   |     100 |      100 |     100 |     100 |                                      
+  App.jsx              |     100 |      100 |     100 |     100 |                                      
+ src/auth              |   78.94 |       60 |   57.14 |   83.33 |                                      
+  SessionContext.jsx   |   78.57 |     62.5 |      50 |   84.61 | 17,21                                
+  session-context.js   |     100 |      100 |     100 |     100 |                                      
+  useSession.js        |      75 |       50 |     100 |      75 | 7                                    
+ src/components        |   85.71 |    85.71 |     100 |   85.71 |                                      
+  ProtectedRoute.jsx   |   85.71 |    85.71 |     100 |   85.71 | 13                                   
+ src/pages             |   57.28 |    38.46 |   63.46 |   56.92 |                                      
+  AdminPage.jsx        |   71.42 |    33.33 |   76.47 |   71.05 | 33,50-60,69,87,95,107                
+  CatalogPage.jsx      |   64.61 |    43.75 |   66.66 |   65.57 | 13-29,91,104-105,120-121,133-141,196 
+  LoginPage.jsx        |   95.83 |     87.5 |     100 |   95.83 | 11                                   
+  PedidoDetailPage.jsx |   67.64 |       25 |   83.33 |   67.74 | 13-19,41-49                          
+  ProfilePage.jsx      |       0 |        0 |       0 |       0 | 7-67                                 
+  RegisterPage.jsx     |       0 |        0 |       0 |       0 | 6-49                                 
+-----------------------|---------|----------|---------|---------|--------------------------------------
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        16.197 s, estimated 17 s
+Ran all test suites.
+EXIT_CODE=0

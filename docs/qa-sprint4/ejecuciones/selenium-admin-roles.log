@@ -1,0 +1,13 @@
+﻿◇ injected env (6) from .env.test
+Evidencia existente conservada en C:\Users\USER\Downloads\PROYECTO CAFEFlow\cafeflow-backend\docs\qa-sprint4\evidencias\selenium\admin-roles-aprobado.png
+✔ admin cambia el rol y se actualizan los permisos de la cuenta (11663.7361ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11938.2033
+Fixtures E2E eliminados de la base aislada.
+EXIT_CODE=0

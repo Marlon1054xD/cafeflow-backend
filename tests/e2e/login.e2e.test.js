@@ -2,6 +2,7 @@ const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const createBrowser = require("./browser");
 const captureFailureEvidence = require("./evidence");
+const captureSuccessEvidence = require("./success-evidence");
 const LoginPage = require("./pages/LoginPage");
 
 test("una contraseña incorrecta muestra el error y conserva /login", async () => {
@@ -20,6 +21,8 @@ test("una contraseña incorrecta muestra el error y conserva /login", async () =
     assert.equal(outcome, "error");
     assert.match(await loginPage.errorText(), /contraseña incorrectos/i);
     assert.equal(await loginPage.currentPath(), "/login");
+    await loginPage.clearCredentialFields();
+    await captureSuccessEvidence(driver, "login-fallido");
   } catch (error) {
     if (driver) {
       try {

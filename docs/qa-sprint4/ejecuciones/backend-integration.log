@@ -1,0 +1,24 @@
+
+> cafeflow-backend@1.0.0 test:integration
+> node tests/integration/run.js
+
+◇ injected env (8) from .env.test
+
+Test Suites: 4 passed, 4 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        6.897 s
+Ran all test suites matching tests/integration/top-down/salud.test.js|tests/integration/bottom-up/pedidos.test.js|tests/integration/api/catalogo-pedidos.test.js|tests/integration/uri-safety.test.js.
+PASS registration, login, and authenticated profile use MongoDB
+PASS public registration rejects an attempted admin role
+PASS duplicate emails and invalid registrations are rejected
+PASS incorrect credentials and unauthenticated profile access are rejected
+PASS customer permissions and safe administrator listing are enforced
+PASS customers can update their own public profile
+PASS profile updates reject role and password changes
+PASS profile updates reject duplicate emails
+PASS administrators can retrieve a public user by id
+PASS user lookup rejects invalid and missing ids
+PASS only administrators can read user statistics
+Pruebas contra MongoDB: 11 pasaron.
+EXIT_CODE=0

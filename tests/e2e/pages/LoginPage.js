@@ -10,13 +10,26 @@ class LoginPage {
 
   async open() {
     await this.driver.get(`${this.frontendUrl}/login`);
+    await this.waitForForm();
+  }
+
+  async waitForForm() {
     await this.driver.wait(async () => {
       const emailFields = await this.driver.findElements(By.id("login-email"));
-      return emailFields.length > 0 && emailFields[0].isDisplayed();
+      const passwordFields = await this.driver.findElements(
+        By.id("login-password"),
+      );
+      return (
+        emailFields.length > 0 &&
+        passwordFields.length > 0 &&
+        (await emailFields[0].isDisplayed()) &&
+        (await passwordFields[0].isDisplayed())
+      );
     }, LOGIN_TIMEOUT_MS);
   }
 
   async submit(email, password) {
+    await this.waitForForm();
     await this.driver.findElement(By.id("login-email")).sendKeys(email);
     await this.driver.findElement(By.id("login-password")).sendKeys(password);
     await this.driver.findElement(By.id("login-submit")).click();
@@ -24,7 +37,12 @@ class LoginPage {
     return this.driver.wait(async () => {
       const currentPath = new URL(await this.driver.getCurrentUrl()).pathname;
       if (currentPath === "/catalogo") {
-        return "success";
+        const catalog = await this.driver.findElements(
+          By.css('[data-testid="catalogo"]'),
+        );
+        if (catalog.length > 0 && (await catalog[0].isDisplayed())) {
+          return "success";
+        }
       }
 
       const errors = await this.driver.findElements(

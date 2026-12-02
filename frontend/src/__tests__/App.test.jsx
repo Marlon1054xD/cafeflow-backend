@@ -2,7 +2,16 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import App from '../App.jsx'
-import { ApiError, crearPedido, getCervezas, getPedido, login } from '../api/client'
+import {
+  ApiError,
+  createBeer,
+  crearPedido,
+  getAdminUsers,
+  getCervezas,
+  getPedido,
+  login,
+  updateAdminUser,
+} from '../api/client'
 
 jest.mock('../api/client', () => {
   class MockApiError extends Error {
@@ -16,10 +25,14 @@ jest.mock('../api/client', () => {
 
   return {
     ApiError: MockApiError,
+    createBeer: jest.fn(),
     crearPedido: jest.fn(),
+    deleteBeer: jest.fn(),
+    getAdminUsers: jest.fn(),
     getCervezas: jest.fn(),
     getPedido: jest.fn(),
     login: jest.fn(),
+    updateAdminUser: jest.fn(),
   }
 })
 
@@ -74,9 +87,11 @@ beforeEach(() => {
   jest.resetAllMocks()
   login.mockResolvedValue({
     access_token: TEST_TOKEN,
-    user: { nombre: 'Ana' },
+    user: { nombre: 'Ana', rol: 'cliente' },
   })
+  createBeer.mockResolvedValue({ id: 'beer-admin-001' })
   getCervezas.mockResolvedValue([])
+  getAdminUsers.mockResolvedValue([])
   crearPedido.mockResolvedValue({ id: 'pedido-123' })
   getPedido.mockResolvedValue({
     id: 'pedido-123',
@@ -90,6 +105,14 @@ beforeEach(() => {
     ],
     total: 17000,
     estado: 'pendiente',
+  })
+  updateAdminUser.mockResolvedValue({
+    user: {
+      id: 'cliente-001',
+      nombre: 'Cliente de prueba',
+      email: 'cliente@example.test',
+      rol: 'admin',
+    },
   })
 })
 
@@ -221,4 +244,87 @@ test('rechaza la cantidad cero y no solicita crear un pedido', async () => {
   await user.click(screen.getByRole('button', { name: 'Confirmar pedido' }))
   expect(crearPedido).not.toHaveBeenCalled()
   expect(screen.getByTestId('current-path')).toHaveTextContent('/catalogo')
+})
+
+test('no crea una sesión ni navega si el login no devuelve un token', async () => {
+  const user = userEvent.setup()
+  login.mockResolvedValueOnce({ user: { nombre: 'Ana', rol: 'cliente' } })
+  renderApp()
+
+  await signIn(user)
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'La API no devolvió un token de acceso válido.',
+  )
+  expect(screen.getByTestId('current-path')).toHaveTextContent('/login')
+  expect(screen.queryByTestId('catalogo')).not.toBeInTheDocument()
+})
+
+test('ProtectedRoute devuelve al login sin sesión y bloquea /admin para Cliente', async () => {
+  const user = userEvent.setup()
+  renderApp('/admin')
+
+  expect(screen.getByTestId('current-path')).toHaveTextContent('/login')
+  await signIn(user)
+
+  expect(await screen.findByTestId('catalogo')).toBeInTheDocument()
+  expect(screen.getByTestId('current-path')).toHaveTextContent('/catalogo')
+  expect(screen.queryByTestId('admin-panel')).not.toBeInTheDocument()
+})
+
+test('Admin crea una cerveza y cambia el rol de un usuario desde Administración', async () => {
+  const user = userEvent.setup()
+  const adminBeers = []
+  login.mockResolvedValueOnce({
+    access_token: TEST_TOKEN,
+    user: { id: 'admin-001', nombre: 'Marta', rol: 'admin' },
+  })
+  getAdminUsers.mockResolvedValue([
+    {
+      id: 'cliente-001',
+      nombre: 'Cliente de prueba',
+      email: 'cliente@example.test',
+      rol: 'cliente',
+    },
+  ])
+  getCervezas.mockImplementation(async () => adminBeers)
+  createBeer.mockImplementation(async (beer) => {
+    const savedBeer = { ...beer, id: 'beer-admin-001' }
+    adminBeers.push(savedBeer)
+    return savedBeer
+  })
+  renderApp()
+
+  await signIn(user)
+  await user.click(await screen.findByRole('link', { name: 'Administración' }))
+  expect(await screen.findByTestId('admin-panel')).toBeInTheDocument()
+  expect(await screen.findByLabelText('Rol de cliente@example.test')).toHaveValue(
+    'cliente',
+  )
+
+  await user.type(screen.getByLabelText('Nombre'), 'Cerveza de prueba')
+  await user.type(screen.getByLabelText('Descripción'), 'Lote de prueba QA')
+  await user.type(screen.getByLabelText('Precio COP'), '9200')
+  await user.click(screen.getByRole('button', { name: 'Crear cerveza' }))
+
+  expect(await screen.findByText('Cerveza de prueba')).toBeInTheDocument()
+  expect(createBeer).toHaveBeenCalledWith(
+    {
+      nombre: 'Cerveza de prueba',
+      descripcion: 'Lote de prueba QA',
+      precio: 9200,
+      disponible: true,
+    },
+    TEST_TOKEN,
+  )
+
+  await user.selectOptions(
+    screen.getByLabelText('Rol de cliente@example.test'),
+    'admin',
+  )
+  expect(updateAdminUser).toHaveBeenCalledWith(
+    'cliente-001',
+    { nombre: 'Cliente de prueba', rol: 'admin' },
+    TEST_TOKEN,
+  )
 })
