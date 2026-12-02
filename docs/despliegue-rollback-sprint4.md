@@ -3,7 +3,7 @@
 **Fecha de revisión:** 2026-12-02  
 **Rama de trabajo:** `feature/SCRUM-31-32-despliegue-rollback`  
 **Base estable revisada:** `main` en `5646124f8a075d457ebba9f8bb1a1dbf1e58c959`  
-**Commit candidato (no desplegado):** `0aa9ac94772cc665ee6437ad119afa6d33c51212`  
+**Commit candidato (no desplegado):** `0aa9ac94772cc665ee6437ad119afa6d33c51212`
 **Estado:** configuración preparada; despliegues y ensayo de rollback bloqueados
 por falta de proveedor, URLs y credenciales de despliegue.
 
