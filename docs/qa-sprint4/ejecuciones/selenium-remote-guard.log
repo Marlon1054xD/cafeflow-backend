@@ -1,0 +1,6 @@
+
+> cafeflow-backend@1.0.0 test:e2e
+> node tests/e2e/run.js
+
+No se pudo completar Selenium E2E: API_BASE_URL debe usar localhost para impedir escrituras Selenium en ambientes compartidos.
+EXIT_CODE=1

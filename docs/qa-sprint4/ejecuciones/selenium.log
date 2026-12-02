@@ -1,0 +1,6 @@
+
+> cafeflow-backend@1.0.0 test:e2e
+> node tests/e2e/run.js
+
+No se pudo completar Selenium E2E: La API no disponible en http://localhost:3000/api/salud: fetch failed
+EXIT_CODE=1

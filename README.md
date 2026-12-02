@@ -67,6 +67,8 @@ secretos reales en esos ejemplos.
   [`frontend/README.md`](./frontend/README.md).
 - Checklist, enlaces de entrega y guion del video:
   [`docs/entrega-parcial.md`](./docs/entrega-parcial.md).
+- Matrices Smoke/Sanity, acta UAT, resultados y cobertura de Sprint 4:
+  [`docs/qa-sprint4/README.md`](./docs/qa-sprint4/README.md).
 - Backlog inicial importable en Google Sheets:
   [`docs/scrum-backlog.csv`](./docs/scrum-backlog.csv).
 

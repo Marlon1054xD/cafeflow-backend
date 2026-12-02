@@ -2,6 +2,7 @@ const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const createBrowser = require("./browser");
 const captureFailureEvidence = require("./evidence");
+const captureSuccessEvidence = require("./success-evidence");
 const CatalogPage = require("./pages/CatalogPage");
 const LoginPage = require("./pages/LoginPage");
 const PedidoDetailPage = require("./pages/PedidoDetailPage");
@@ -47,6 +48,7 @@ test("cliente crea un pedido de dos Lager y consulta su detalle", async () => {
       "Volver al catálogo",
     );
     assert.match(await detailPage.currentPath(), /^\/pedidos\//);
+    await captureSuccessEvidence(driver, "pedido-cliente");
   } catch (error) {
     if (driver) {
       try {

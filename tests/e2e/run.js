@@ -24,6 +24,15 @@ function validateBaseUrl(value, name) {
   return parsed.origin;
 }
 
+function requireLocalOrigin(origin, name) {
+  const hostname = new URL(origin).hostname;
+  if (!["localhost", "127.0.0.1", "[::1]"].includes(hostname)) {
+    throw new Error(
+      `${name} debe usar localhost para impedir escrituras Selenium en ambientes compartidos.`,
+    );
+  }
+}
+
 async function requireOk(url, name) {
   let response;
   try {
@@ -42,6 +51,8 @@ async function verifyServices() {
     frontendBaseUrl,
     "FRONTEND_BASE_URL",
   );
+  requireLocalOrigin(apiOrigin, "API_BASE_URL");
+  requireLocalOrigin(frontendOrigin, "FRONTEND_BASE_URL");
 
   await requireOk(`${apiOrigin}/api/salud`, "La API");
   await requireOk(frontendOrigin, "El frontend");
@@ -82,20 +93,36 @@ async function run() {
 
   try {
     fixture = await prepareFixtures();
-    const testFiles = [
+    const adminRolesTest = path.join(__dirname, "admin-roles.e2e.test.js");
+    const allTestFiles = [
       path.join(__dirname, "login.e2e.test.js"),
       path.join(__dirname, "pedido.e2e.test.js"),
+      path.join(__dirname, "admin-inventory.e2e.test.js"),
+      adminRolesTest,
     ];
+    const testFiles = process.argv.includes("--admin-roles-only")
+      ? [adminRolesTest]
+      : allTestFiles;
     const testEnvironment = {
       ...process.env,
       API_BASE_URL: apiOrigin,
       FRONTEND_BASE_URL: frontendOrigin,
       E2E_BEER_ID: fixture.beerId,
       E2E_BEER_NAME: fixture.beerName,
+      E2E_USER_ID: fixture.userId,
       E2E_USER_EMAIL: fixture.email,
       E2E_USER_PASSWORD: fixture.password,
       E2E_USER_PASSWORD_INCORRECT: `${fixture.password}-incorrecta`,
-      E2E_EVIDENCE_DIR: path.join(root, "reports", "e2e"),
+      E2E_ADMIN_USER_EMAIL: fixture.adminEmail,
+      E2E_ADMIN_USER_PASSWORD: fixture.adminPassword,
+      E2E_ADMIN_BEER_NAME: fixture.adminBeerName,
+      E2E_EVIDENCE_DIR: path.join(
+        root,
+        "docs",
+        "qa-sprint4",
+        "evidencias",
+        "selenium",
+      ),
     };
 
     const result = spawnSync(
