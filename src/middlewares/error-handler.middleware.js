@@ -16,6 +16,12 @@ function manejarErrores(error, req, res, next) {
   if (error.name === "ValidationError" || error.type === "entity.parse.failed") {
     statusCode = 400;
     message = "Los datos enviados no son válidos.";
+  } else if (error.code === "LIMIT_FILE_SIZE") {
+    statusCode = 400;
+    message = "La foto no puede superar 2 MB.";
+  } else if (error.code === "LIMIT_UNEXPECTED_FILE") {
+    statusCode = 400;
+    message = "Envía exactamente un archivo en el campo avatar.";
   } else if (error.code === 11000) {
     statusCode = 409;
     message = "Ya existe una cuenta con ese email.";

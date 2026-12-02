@@ -29,6 +29,11 @@ const usuarioSchema = new mongoose.Schema(
       default: "cliente",
       required: true,
     },
+    avatarUrl: {
+      type: String,
+      default: null,
+      trim: true,
+    },
   },
   { timestamps: true },
 );

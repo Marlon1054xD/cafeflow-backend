@@ -19,5 +19,11 @@ router.patch(
   autorizarRoles("admin"),
   cervezasController.actualizar,
 );
+router.delete(
+  "/:id",
+  autenticar,
+  autorizarRoles("admin"),
+  cervezasController.eliminar,
+);
 
 module.exports = router;

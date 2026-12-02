@@ -155,6 +155,7 @@ describe("auth.middleware", () => {
       email: "ana@example.test",
       rol: "cliente",
       password: "no-se-incluye",
+      avatarUrl: null,
     };
     const query = { select: jest.fn().mockResolvedValue(usuario) };
     jwt.verify.mockReturnValue({ sub: "507f1f77bcf86cd799439011" });
@@ -163,12 +164,13 @@ describe("auth.middleware", () => {
 
     await autenticar(req, res, next);
 
-    expect(query.select).toHaveBeenCalledWith("nombre email rol");
+    expect(query.select).toHaveBeenCalledWith("nombre email rol avatarUrl");
     expect(req.user).toEqual({
       id: "507f1f77bcf86cd799439011",
       nombre: "Ana",
       email: "ana@example.test",
       rol: "cliente",
+      avatarUrl: null,
     });
     expect(req.user).not.toHaveProperty("password");
     expect(next).toHaveBeenCalledWith();

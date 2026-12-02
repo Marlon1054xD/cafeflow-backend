@@ -152,9 +152,25 @@ export default function CatalogPage() {
           <span>CaféFlow</span>
         </Link>
         <div className="header-account">
+          {session.user?.avatarUrl && (
+            <img
+              className="header-avatar"
+              src={session.user.avatarUrl}
+              alt={`Foto de ${session.user.nombre || 'perfil'}`}
+              data-testid="header-avatar"
+            />
+          )}
           <span className="user-greeting">
             Hola{session.user?.nombre ? `, ${session.user.nombre}` : ''}
           </span>
+          <Link className="button button-quiet" id="menu-mi-perfil" to="/perfil">
+            Mi perfil
+          </Link>
+          {session.user?.rol === 'admin' && (
+            <Link className="button button-quiet" id="menu-admin" to="/admin">
+              Administración
+            </Link>
+          )}
           <button className="button button-quiet" onClick={handleLogout} type="button">
             Cerrar sesión
           </button>

@@ -17,9 +17,13 @@ export function SessionProvider({ children }) {
     setSession(null)
   }, [])
 
+  const updateUser = useCallback((user) => {
+    setSession((current) => current ? { ...current, user } : current)
+  }, [])
+
   const value = useMemo(
-    () => ({ session, login, logout }),
-    [session, login, logout],
+    () => ({ session, login, logout, updateUser }),
+    [session, login, logout, updateUser],
   )
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
