@@ -26,6 +26,7 @@ describe("usuario.service", () => {
       nombre: "Karen",
       email: "karen@example.test",
       rol: "cliente",
+      avatarUrl: null,
       password: "hash-simulado",
     });
 
@@ -41,6 +42,7 @@ describe("usuario.service", () => {
       nombre: "Karen",
       email: "karen@example.test",
       rol: "cliente",
+      avatarUrl: null,
     });
 
     expect(bcrypt.hash).toHaveBeenCalledWith("clave-segura", 12);
@@ -123,6 +125,8 @@ describe("usuario.service", () => {
         nombre: "Ana",
         email: "ana@example.test",
         rol: "cliente",
+        avatarUrl: null,
+        avatarUrl: null,
         password: "no-publicar",
       },
     ];
@@ -139,10 +143,11 @@ describe("usuario.service", () => {
         nombre: "Ana",
         email: "ana@example.test",
         rol: "cliente",
+        avatarUrl: null,
       },
     ]);
 
-    expect(query.select).toHaveBeenCalledWith("nombre email rol");
+    expect(query.select).toHaveBeenCalledWith("nombre email rol avatarUrl");
     expect(query.sort).toHaveBeenCalledWith({ _id: 1 });
     expect(query.lean).toHaveBeenCalledTimes(1);
   });
@@ -167,8 +172,9 @@ describe("usuario.service", () => {
       nombre: "Ana",
       email: "ana@example.test",
       rol: "cliente",
+      avatarUrl: null,
     });
-    expect(query.select).toHaveBeenCalledWith("nombre email rol");
+    expect(query.select).toHaveBeenCalledWith("nombre email rol avatarUrl");
   });
 
   test("rechaza ids inválidos y devuelve 404 para usuarios inexistentes", async () => {

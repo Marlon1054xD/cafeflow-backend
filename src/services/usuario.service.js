@@ -1,6 +1,7 @@
 const bcrypt = require("bcryptjs");
 const Usuario = require("../models/usuario.model");
 const { isValidObjectId } = require("../utils/object-id");
+const { cloudinary } = require("../config/cloudinary");
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const BCRYPT_ROUNDS = 12;
@@ -17,6 +18,7 @@ function toPublicUser(usuario) {
     nombre: usuario.nombre,
     email: usuario.email,
     rol: usuario.rol,
+    avatarUrl: usuario.avatarUrl || null,
   };
 }
 
@@ -67,7 +69,7 @@ async function crearUsuario(datos) {
 
 async function listarUsuarios() {
   const usuarios = await Usuario.find()
-    .select("nombre email rol")
+    .select("nombre email rol avatarUrl")
     .sort({ _id: 1 })
     .lean();
 
@@ -80,7 +82,7 @@ async function obtenerUsuarioPorId(id) {
   }
 
   const usuario = await Usuario.findById(id)
-    .select("nombre email rol")
+    .select("nombre email rol avatarUrl")
     .lean();
   if (!usuario) {
     throw createError(404, "No se encontró el usuario.");
@@ -152,8 +154,95 @@ async function actualizarPerfil(id, datos) {
   }
 }
 
+async function actualizarAvatar(id, file) {
+  if (
+    !process.env.CLOUDINARY_CLOUD_NAME ||
+    !process.env.CLOUDINARY_API_KEY ||
+    !process.env.CLOUDINARY_API_SECRET
+  ) {
+    throw createError(
+      500,
+      "Cloudinary no está configurado.",
+    );
+  }
+
+  const upload = await new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder: "cafeflow/avatars",
+        resource_type: "image",
+        transformation: [
+          { width: 512, height: 512, crop: "fill", gravity: "face" },
+          { quality: "auto", fetch_format: "auto" },
+        ],
+      },
+      (error, result) => {
+        if (error) {
+          reject(error);
+          return;
+        }
+        resolve(result);
+      },
+    );
+    stream.end(file.buffer);
+  });
+
+  const usuario = await Usuario.findByIdAndUpdate(
+    id,
+    { avatarUrl: upload.secure_url },
+    { returnDocument: "after", runValidators: true },
+  )
+    .select("nombre email rol avatarUrl")
+    .lean();
+  if (!usuario) {
+    throw createError(404, "No se encontró el usuario.");
+  }
+  return toPublicUser(usuario);
+}
+
+async function actualizarUsuario(id, datos) {
+  if (!isValidObjectId(id)) {
+    throw createError(400, "El identificador de usuario no es válido.");
+  }
+  const camposPermitidos = ["nombre", "rol"];
+  const campos = Object.keys(datos || {});
+  if (
+    campos.length === 0 ||
+    campos.some((campo) => !camposPermitidos.includes(campo))
+  ) {
+    throw createError(400, "Solo puedes actualizar nombre y rol.");
+  }
+
+  const actualizacion = {};
+  if (Object.hasOwn(datos, "nombre")) {
+    if (typeof datos.nombre !== "string" || datos.nombre.trim().length === 0) {
+      throw createError(400, "El nombre es obligatorio.");
+    }
+    actualizacion.nombre = datos.nombre.trim();
+  }
+  if (Object.hasOwn(datos, "rol")) {
+    if (!["cliente", "admin"].includes(datos.rol)) {
+      throw createError(400, "El rol no es válido.");
+    }
+    actualizacion.rol = datos.rol;
+  }
+
+  const usuario = await Usuario.findByIdAndUpdate(id, actualizacion, {
+    returnDocument: "after",
+    runValidators: true,
+  })
+    .select("nombre email rol avatarUrl")
+    .lean();
+  if (!usuario) {
+    throw createError(404, "No se encontró el usuario.");
+  }
+  return toPublicUser(usuario);
+}
+
 module.exports = {
+  actualizarAvatar,
   actualizarPerfil,
+  actualizarUsuario,
   crearUsuario,
   listarUsuarios,
   obtenerEstadisticas,

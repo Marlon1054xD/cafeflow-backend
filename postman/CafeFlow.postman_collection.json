@@ -90,6 +90,10 @@
     {
       "key": "adminUserId",
       "value": ""
+    },
+    {
+      "key": "rejectedAdminEmail",
+      "value": ""
     }
   ],
   "item": [
@@ -147,7 +151,7 @@
                   "  pm.response.to.have.status(201);",
                   "  const body = pm.response.json();",
                   "  pm.expect(body).to.have.all.keys('user');",
-                  "  pm.expect(body.user).to.have.all.keys('id', 'nombre', 'email', 'rol');",
+                  "  pm.expect(body.user).to.include.keys('id', 'nombre', 'email', 'rol', 'avatarUrl');",
                   "  pm.expect(body.user.id).to.be.a('string').and.not.empty;",
                   "  pm.expect(body.user.nombre).to.be.a('string').and.eql(pm.environment.get('nombre'));",
                   "  pm.expect(body.user.email).to.be.a('string').and.eql(pm.environment.get('email'));",
@@ -168,7 +172,50 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"{{nombre}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"rol\": \"admin\"\n}"
+              "raw": "{\n  \"nombre\": \"{{nombre}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Rechazar intento de registrar administrador",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const rejectedEmail = 'cafeflow-newman-rejected-' + Date.now() + '-' + Math.random().toString(16).slice(2) + '@example.test';",
+                  "pm.environment.set('rejectedAdminEmail', rejectedEmail);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('admin registration attempt responds with HTTP 403', function () {",
+                  "  pm.response.to.have.status(403);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys('message');",
+                  "  pm.expect(body.message).to.be.a('string').and.include('cliente');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Intento administrador\",\n  \"email\": \"{{rejectedAdminEmail}}\",\n  \"password\": \"{{password}}\",\n  \"rol\": \"admin\"\n}"
             },
             "url": "{{baseUrl}}/api/auth/register"
           }
@@ -240,6 +287,37 @@
           ]
         },
         {
+          "name": "Comprobar que la cuenta administrador rechazada no existe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{rejectedAdminEmail}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('rejected admin account cannot log in', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "  pm.expect(pm.response.json()).to.have.all.keys('message');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Rechazar credenciales incorrectas",
           "request": {
             "method": "POST",
@@ -299,7 +377,7 @@
                   "  const body = pm.response.json();",
                   "  pm.expect(body).to.have.all.keys('access_token', 'user');",
                   "  pm.expect(body.access_token).to.be.a('string').and.not.empty;",
-                  "  pm.expect(body.user).to.have.all.keys('id', 'nombre', 'email', 'rol');",
+                  "  pm.expect(body.user).to.include.keys('id', 'nombre', 'email', 'rol', 'avatarUrl');",
                   "  pm.expect(body.user.id).to.be.a('string').and.eql(pm.environment.get('userId'));",
                   "  pm.expect(body.user.nombre).to.be.a('string');",
                   "  pm.expect(body.user.email).to.be.a('string').and.eql(pm.environment.get('email'));",
@@ -390,7 +468,7 @@
                   "  pm.response.to.have.status(200);",
                   "  const body = pm.response.json();",
                   "  pm.expect(body).to.have.all.keys('user');",
-                  "  pm.expect(body.user).to.have.all.keys('id', 'nombre', 'email', 'rol');",
+                  "  pm.expect(body.user).to.include.keys('id', 'nombre', 'email', 'rol', 'avatarUrl');",
                   "  pm.expect(body.user.id).to.be.a('string').and.eql(pm.environment.get('userId'));",
                   "  pm.expect(body.user.nombre).to.be.a('string');",
                   "  pm.expect(body.user.email).to.be.a('string').and.eql(pm.environment.get('email'));",

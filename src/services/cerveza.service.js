@@ -96,9 +96,21 @@ async function actualizarCerveza(id, datos) {
   return toPublicBeer(cerveza);
 }
 
+async function eliminarCerveza(id) {
+  if (!isValidObjectId(id)) {
+    throw createError(400, "El identificador de cerveza no es válido.");
+  }
+  const cerveza = await Cerveza.findByIdAndDelete(id).lean();
+  if (!cerveza) {
+    throw createError(404, "No se encontró la cerveza.");
+  }
+  return true;
+}
+
 module.exports = {
   actualizarCerveza,
   crearCerveza,
+  eliminarCerveza,
   listarCervezas,
   obtenerCervezaPorId,
 };

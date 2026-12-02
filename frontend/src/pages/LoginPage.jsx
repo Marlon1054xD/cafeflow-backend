@@ -103,6 +103,9 @@ export default function LoginPage() {
         </form>
 
         <p className="login-note">Tu próxima favorita está más cerca.</p>
+        <p className="login-register">
+          ¿No tienes cuenta? <Link to="/registro" id="registro-link">Crear cuenta</Link>
+        </p>
       </section>
       <aside className="login-aside" aria-label="Nuestra selección">
         <div className="aside-glow" aria-hidden="true" />

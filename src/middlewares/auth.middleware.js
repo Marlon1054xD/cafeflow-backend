@@ -47,7 +47,7 @@ async function autenticar(req, res, next) {
   }
 
   const usuario = await Usuario.findById(payload.sub).select(
-    "nombre email rol",
+    "nombre email rol avatarUrl",
   );
   if (!usuario) {
     return unauthorized(res);
@@ -58,6 +58,7 @@ async function autenticar(req, res, next) {
     nombre: usuario.nombre,
     email: usuario.email,
     rol: usuario.rol,
+    avatarUrl: usuario.avatarUrl || null,
   };
   return next();
 }

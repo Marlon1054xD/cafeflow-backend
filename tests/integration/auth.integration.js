@@ -52,7 +52,7 @@ integrationTest(
     const email = uniqueEmail();
     const registration = await request(app)
       .post("/api/auth/register")
-      .send(registrationPayload(email, { rol: "admin" }))
+      .send(registrationPayload(email))
       .expect(201);
 
     assert.deepEqual(registration.body.user, {
@@ -60,6 +60,7 @@ integrationTest(
       nombre: "Integration User",
       email,
       rol: "cliente",
+      avatarUrl: null,
     });
     assert.equal(Object.hasOwn(registration.body.user, "password"), false);
 
@@ -76,6 +77,17 @@ integrationTest(
     assert.deepEqual(profile.body.user, registration.body.user);
   },
 );
+
+integrationTest("public registration rejects an attempted admin role", async () => {
+  const email = uniqueEmail();
+  await request(app)
+    .post("/api/auth/register")
+    .send(registrationPayload(email, { rol: "admin" }))
+    .expect(403);
+
+  const rejected = await Usuario.findOne({ email }).lean();
+  assert.equal(rejected, null);
+});
 
 integrationTest("duplicate emails and invalid registrations are rejected", async () => {
   const email = uniqueEmail();

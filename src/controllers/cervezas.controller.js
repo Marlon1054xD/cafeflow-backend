@@ -23,4 +23,9 @@ async function actualizar(req, res) {
   return res.status(200).json({ cerveza });
 }
 
-module.exports = { actualizar, crear, listar, obtenerPorId };
+async function eliminar(req, res) {
+  await cervezaService.eliminarCerveza(req.params.id);
+  return res.status(204).send();
+}
+
+module.exports = { actualizar, crear, eliminar, listar, obtenerPorId };
