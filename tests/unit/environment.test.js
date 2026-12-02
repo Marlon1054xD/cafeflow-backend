@@ -62,11 +62,23 @@ describe("environment configuration", () => {
     expect(() => validateEnvironment()).not.toThrow("cafeflow_test");
   });
 
+  it.each(["qa", "staging"])(
+    "accepts %s mode with its isolated runtime configuration",
+    (nodeEnv) => {
+      process.env.NODE_ENV = nodeEnv;
+      process.env.MONGODB_URI = `mongodb://localhost/cafeflow_${nodeEnv}`;
+      process.env.JWT_SECRET = `${nodeEnv}-secret`;
+
+      expect(loadEnvironment()).toBe(nodeEnv);
+      expect(() => validateEnvironment()).not.toThrow();
+    },
+  );
+
   it("rejects unsupported NODE_ENV values", () => {
-    process.env.NODE_ENV = "staging";
+    process.env.NODE_ENV = "preview";
 
     expect(() => loadEnvironment()).toThrow(
-      "NODE_ENV debe ser development, test o production.",
+      "NODE_ENV debe ser development, test, qa, staging o production.",
     );
   });
 });

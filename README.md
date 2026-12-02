@@ -42,16 +42,18 @@ npm ci
 npm start
 ```
 
-La aplicación carga `.env.development`, `.env.test` o `.env.production` según
-`NODE_ENV` antes de leer la configuración. Las variables ya definidas en el
-entorno (por ejemplo, las de CI) prevalecen sobre los archivos. Conecta a MongoDB
-y solo entonces inicia Express. El servidor escucha en `PORT` o, si no está
-definido, en el puerto `3000`. Faltantes de configuración se informan por nombre
-de variable, nunca por su valor sensible, y detienen el proceso.
+La aplicación carga `.env.development`, `.env.test`, `.env.qa`, `.env.staging`
+o `.env.production` según `NODE_ENV` antes de leer la configuración. Las
+variables ya definidas en el entorno (por ejemplo, las de CI o el gestor de
+secretos del despliegue) prevalecen sobre los archivos. Conecta a MongoDB y solo
+entonces inicia Express. El servidor escucha en `PORT` o, si no está definido,
+en el puerto `3000`. Faltantes de configuración se informan por nombre de
+variable, nunca por su valor sensible, y detienen el proceso.
 
 Los archivos `.env` reales están excluidos de Git. Usa
-`.env.development.example`, `.env.test.example` y `.env.production.example` como
-plantillas; no pongas secretos reales en esos ejemplos.
+`.env.development.example`, `.env.test.example`, `.env.qa.example`,
+`.env.staging.example` y `.env.production.example` como plantillas; no pongas
+secretos reales en esos ejemplos.
 
 ## Estructura
 
@@ -292,6 +294,8 @@ aceptada por jsonwebtoken (por ejemplo, `15m` o `1h`) y usa `1h` si no se define
   [`carga-rutas-privadas-jwt.jmx`](./performance/jmeter/carga-rutas-privadas-jwt.jmx).
 - Enlaces y tareas que requieren publicación externa:
   [`docs/entrega-parcial.md`](./docs/entrega-parcial.md).
+- Configuración de ambientes, despliegue y rollback de Sprint 4:
+  [`docs/despliegue-rollback-sprint4.md`](./docs/despliegue-rollback-sprint4.md).
 
 ## Integración continua (GitHub Actions)
 
