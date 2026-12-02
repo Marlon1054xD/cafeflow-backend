@@ -10,6 +10,8 @@ Los JWT se envian como `Authorization: Bearer <token>`.
 | `POST` | `/api/auth/login` | Publico | Valida credenciales y devuelve JWT. `200`, `400` datos incompletos, `401` credenciales invalidas. |
 | `GET` | `/api/usuarios/me` | Cliente o admin con JWT | Devuelve el perfil propio. `200`, `401` sin token o token invalido. |
 | `PATCH` | `/api/usuarios/me` | Cliente o admin con JWT | Actualiza solo `nombre` o `email` propios. `200`, `400` campos no permitidos/invalidos, `401`, `409` email duplicado. |
+| `PUT` | `/api/usuarios/me/avatar` | Cliente o admin con JWT | Sube una foto JPG/PNG de máximo 2 MB como multipart `avatar` y guarda la URL de Cloudinary. `200`, `400`, `401`, `500` si Cloudinary no está configurado. |
+| `PATCH` | `/api/usuarios/:id` | Admin con JWT | Edita `nombre` y/o `rol` de un usuario. `200`, `400`, `401`, `403`, `404`. |
 | `GET` | `/api/usuarios/estadisticas` | Admin con JWT | Totales de clientes y administradores. `200`, `401`, `403` rol insuficiente. |
 | `GET` | `/api/usuarios` | Admin con JWT | Lista perfiles publicos, sin contrasenas. `200`, `401`, `403`. |
 | `GET` | `/api/usuarios/:id` | Admin con JWT | Devuelve un perfil publico por MongoDB ObjectId. `200`, `400` id invalido, `401`, `403`, `404`. |
@@ -17,6 +19,7 @@ Los JWT se envian como `Authorization: Bearer <token>`.
 | `GET` | `/api/cervezas/:id` | Publico | Consulta una cerveza. `200`, `400` id invalido, `404`. |
 | `POST` | `/api/cervezas` | Admin con JWT | Crea una cerveza. `201`, `400` datos invalidos, `401`, `403`. |
 | `PATCH` | `/api/cervezas/:id` | Admin con JWT | Actualiza campos permitidos de la cerveza. `200`, `400`, `401`, `403`, `404`. |
+| `DELETE` | `/api/cervezas/:id` | Admin con JWT | Elimina una cerveza sin borrar snapshots históricos de pedidos. `204`, `400`, `401`, `403`, `404`. |
 | `POST` | `/api/pedidos` | Cliente o admin con JWT | Crea un pedido pendiente; el usuario, precio unitario y total se determinan en el servidor. `201`, `400` datos invalidos/vacios, `401`, `404` cerveza inexistente, `409` cerveza no disponible. |
 | `GET` | `/api/pedidos` | Cliente o admin con JWT | El cliente consulta solo sus pedidos; el admin consulta todos. `200`, `401`. |
 | `GET` | `/api/pedidos/pendientes` | Admin con JWT | Lista pedidos pendientes del mas antiguo al mas reciente. `200`, `401`, `403`. |
