@@ -3,6 +3,7 @@
 **Fecha de revisión:** 2026-12-02  
 **Rama de trabajo:** `feature/SCRUM-31-32-despliegue-rollback`  
 **Base estable revisada:** `main` en `5646124f8a075d457ebba9f8bb1a1dbf1e58c959`  
+**Commit candidato (no desplegado):** `0aa9ac94772cc665ee6437ad119afa6d33c51212`  
 **Estado:** configuración preparada; despliegues y ensayo de rollback bloqueados
 por falta de proveedor, URLs y credenciales de despliegue.
 
@@ -29,6 +30,19 @@ por falta de proveedor, URLs y credenciales de despliegue.
   no configura ambientes de GitHub. La última ejecución verde disponible al
   revisar `main` fue la ejecución CI #18, sobre el commit base indicado arriba;
   no es evidencia de despliegue de esta rama.
+
+## Evidencia de verificación de esta rama
+
+- `npm run test:unit`: correcto, 11 suites y 81 pruebas aprobadas.
+- En `frontend/`, `npm test -- --runInBand`: correcto, 1 suite y 6 pruebas
+  aprobadas; `npm run lint`: correcto.
+- En `frontend/`, `npm run build -- --mode qa`: correcto. Se verificó que el
+  bundle incluyera la URL de API ficticia `https://qa-api.example.test` definida
+  solo durante esa compilación local; no es una URL publicada ni asignada.
+- `git diff --check`: correcto.
+- No se ejecutó integración con MongoDB, HTTP remoto, smoke test en navegador
+  contra Express remoto, workflow de Actions de la rama ni ensayo de rollback.
+  Esas pruebas requieren las bases y accesos de hosting aún pendientes.
 
 ## Configuración por ambiente
 
